@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Estimated Seller Net Sheet</title>
+<style>
+  :root{
+    --ink:#1B1815;
+    --ink-soft:#4A463F;
+    --paper:#F4EFE4;
+    --paper-dim:#E9E0CE;
+    --rust:#A6491F;
+    --rust-soft:#C97142;
+    --brass:#B08D45;
+    --brass-bright:#D8B968;
+    --sage:#5F6E62;
+    --line: rgba(176,141,69,0.35);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+  html,body{
+    margin:0; padding:0; height:100%;
+    background:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  }
+  .tab-nums{ font-variant-numeric: tabular-nums lining-nums; }
+
+  /* ===== HERO ===== */
+  .hero{
+    background: radial-gradient(120% 160% at 15% 0%, #262019 0%, var(--ink) 55%);
+    padding: 28px 40px 34px;
+    color: var(--paper);
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute; right:-60px; top:-60px; width:280px; height:280px;
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(216,185,104,0.14) 0%, rgba(216,185,104,0) 70%);
+  }
+  .top-row{
+    display:flex; justify-content:space-between; align-items:flex-start; gap:24px; flex-wrap:wrap;
+    position:relative; z-index:1;
+  }
+  .eyebrow{
+    font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--brass-bright);
+    font-weight:600; margin:0 0 10px;
+  }
+  .id-fields{ display:flex; gap:22px; flex-wrap:wrap; }
+  .id-field label{
+    display:block; font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+    color:rgba(244,239,228,0.5); margin-bottom:3px;
+  }
+  .id-field input{
+    background:transparent; border:none; border-bottom:1px solid rgba(216,185,104,0.4);
+    color:var(--paper); font-size:15px; padding:2px 0; font-family:inherit;
+    min-width:170px; outline:none;
+  }
+  .id-field input:focus{ border-bottom-color:var(--brass-bright); }
+  .agent-block{ text-align:right; font-size:12px; color:rgba(244,239,228,0.55); line-height:1.5; }
+  .agent-block strong{ color:var(--paper); font-weight:600; }
+
+  .hero-figure{
+    margin-top:26px; display:flex; align-items:flex-end; gap:28px; flex-wrap:wrap; position:relative; z-index:1;
+  }
+  .net-label{ font-size:13px; letter-spacing:.06em; color:rgba(244,239,228,0.65); margin:0 0 6px; }
+  .net-number{
+    font-size:clamp(42px, 6vw, 68px); font-weight:600; line-height:1; color:var(--paper);
+    letter-spacing:-0.01em;
+  }
+  .net-number .accent{ color:var(--brass-bright); }
+  .net-sub{ font-size:13px; color:rgba(244,239,228,0.55); margin-top:8px; }
+  .laurel-rule{ width:100%; height:1px; background:linear-gradient(90deg, transparent, var(--line) 20%, var(--line) 80%, transparent); margin-top:22px; }
+
+  /* ===== BODY ===== */
+  .body-wrap{ background:var(--paper); padding: 26px 40px 40px; }
+  .grid{ display:flex; gap:28px; align-items:flex-start; }
+  .col{ flex:1; min-width:0; }
+
+  .panel-title{
+    font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--sage);
+    font-weight:700; margin:0 0 4px;
+  }
+  .panel-sub{ font-size:12.5px; color:var(--ink-soft); margin:0 0 18px; opacity:.75; }
+
+  .field{ margin-bottom:18px; }
+  .field-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; gap:12px; }
+  .field-head .fname{ font-size:13.5px; font-weight:600; color:var(--ink); }
+  .field-head .fnote{ font-size:11px; color:var(--sage); }
+  .field-inputs{ display:flex; align-items:center; gap:12px; }
+  .amount-box{
+    display:flex; align-items:center; background:#fff; border:1px solid rgba(0,0,0,0.1);
+    border-radius:8px; padding:6px 10px; min-width:118px;
+  }
+  .amount-box span{ color:var(--sage); font-size:14px; margin-right:2px; }
+  .amount-box input{
+    border:none; outline:none; font-size:15px; width:100%; font-family:inherit; color:var(--ink);
+    background:transparent;
+  }
+  .amount-box.pct input{ text-align:right; }
+
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; flex:1; height:34px; background:transparent; margin:0;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:5px; border-radius:3px; background:var(--paper-dim);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none; width:24px; height:24px; border-radius:50%;
+    background:var(--rust); border:3px solid var(--paper); margin-top:-9.5px;
+    box-shadow:0 1px 4px rgba(0,0,0,0.35);
+  }
+  input[type=range]::-moz-range-track{ height:5px; border-radius:3px; background:var(--paper-dim); }
+  input[type=range]::-moz-range-thumb{
+    width:24px; height:24px; border-radius:50%; background:var(--rust); border:3px solid var(--paper);
+  }
+
+  .toggle-row{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .toggle-row input[type=checkbox]{ width:18px; height:18px; accent-color:var(--rust); }
+  .toggle-row label{ font-size:13.5px; font-weight:600; color:var(--ink); }
+
+  .hidden{ display:none !important; }
+
+  /* ===== LEDGER ===== */
+  .ledger{
+    background:var(--ink); color:var(--paper); border-radius:14px; padding:26px 26px 22px;
+    position:relative;
+  }
+  .ledger-title{ font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--brass-bright); margin:0 0 4px; font-weight:700; }
+  .ledger-address{ font-size:13px; color:rgba(244,239,228,0.55); margin:0 0 18px; }
+  .lline{
+    display:flex; justify-content:space-between; padding:9px 0; font-size:14px;
+    border-bottom:1px solid rgba(244,239,228,0.09);
+  }
+  .lline .lname{ color:rgba(244,239,228,0.8); }
+  .lline .lval{ font-weight:600; }
+  .lline.sale .lval{ color:var(--brass-bright); font-size:16px; }
+  .lline.deduct .lval{ color:rgba(244,239,228,0.85); }
+  .lline.deduct .lval::before{ content:"–\00a0"; opacity:.6; }
+  .ledger-total{
+    display:flex; justify-content:space-between; align-items:baseline; margin-top:14px; padding-top:16px;
+    border-top:1px solid var(--brass); 
+  }
+  .ledger-total .tname{ font-size:14px; letter-spacing:.03em; text-transform:uppercase; color:var(--brass-bright); font-weight:700; }
+  .ledger-total .tval{ font-size:30px; font-weight:700; color:var(--paper); }
+
+  .az-note{
+    margin-top:16px; font-size:11.5px; color:rgba(244,239,228,0.45); line-height:1.5; border-top:1px dashed rgba(244,239,228,0.15); padding-top:12px;
+  }
+  .az-note strong{ color:var(--brass-bright); font-weight:600; }
+
+  .actions{ display:flex; gap:14px; margin-top:22px; }
+  .btn{
+    border:1px solid rgba(0,0,0,0.15); background:#fff; color:var(--ink-soft); font-size:13px; font-weight:600;
+    padding:9px 16px; border-radius:8px; cursor:pointer; font-family:inherit;
+  }
+  .btn:active{ transform:scale(0.98); }
+  .btn.primary{ background:var(--rust); color:#fff; border-color:var(--rust); }
+
+  .disclaimer{ margin-top:20px; font-size:11px; color:var(--ink-soft); opacity:.55; line-height:1.5; }
+
+  @media (max-width: 860px){
+    .hero{ padding:22px 20px 26px; }
+    .body-wrap{ padding:20px 20px 32px; }
+    .grid{ flex-direction:column; }
+    .agent-block{ text-align:left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="top-row">
+    <div>
+      <p class="eyebrow">Estimated Seller Net Sheet</p>
+      <div class="id-fields">
+        <div class="id-field">
+          <label>Prepared for</label>
+          <input id="sellerName" type="text" value="The Whitfield Family">
+        </div>
+        <div class="id-field">
+          <label>Property</label>
+          <input id="address" type="text" value="7412 E Camelback Rd, Scottsdale, AZ">
+        </div>
+      </div>
+    </div>
+    <div class="agent-block">
+      <strong>Marcus Vale</strong><br>
+      Team Leader · Luxury Residential<br>
+      Scottsdale, AZ
+    </div>
+  </div>
+
+  <div class="hero-figure">
+    <div>
+      <p class="net-label">Estimated net proceeds at closing</p>
+      <div class="net-number display tab-nums"><span class="accent">$</span><span id="netBig">685,300</span></div>
+      <p class="net-sub" id="netSub">49% of sale price · figures update as you adjust the deal</p>
+    </div>
+  </div>
+  <div class="laurel-rule"></div>
+</div>
+
+<div class="body-wrap">
+  <div class="grid">
+
+    <!-- LEFT: INPUTS -->
+    <div class="col">
+      <p class="panel-title">Adjust the deal</p>
+      <p class="panel-sub">Drag or type — the net sheet updates live as you talk through it.</p>
+
+      <div class="field">
+        <div class="field-head"><span class="fname">Sale price</span><span class="fnote">Scottsdale avg ~$1.4M</span></div>
+        <div class="field-inputs">
+          <input type="range" id="salePriceSlider" min="300000" max="8000000" step="5000">
+          <div class="amount-box"><span>$</span><input type="text" id="salePriceInput" inputmode="numeric"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="fname">1st mortgage payoff</span></div>
+        <div class="field-inputs">
+          <input type="range" id="payoff1Slider" min="0" max="5000000" step="5000">
+          <div class="amount-box"><span>$</span><input type="text" id="payoff1Input" inputmode="numeric"></div>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <input type="checkbox" id="payoff2Toggle">
+        <label for="payoff2Toggle">Second mortgage / HELOC</label>
+      </div>
+      <div class="field" id="payoff2Field" style="display:none;">
+        <div class="field-inputs">
+          <input type="range" id="payoff2Slider" min="0" max="1000000" step="5000">
+          <div class="amount-box"><span>$</span><input type="text" id="payoff2Input" inputmode="numeric"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="fname">Commission (total)</span><span class="fnote">typical 5–6%</span></div>
+        <div class="field-inputs">
+          <input type="range" id="commSlider" min="3" max="7" step="0.1">
+          <div class="amount-box pct"><input type="text" id="commInput" inputmode="decimal"><span>%</span></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="fname">Title &amp; escrow fees</span><span class="fnote">seller side, % of price</span></div>
+        <div class="field-inputs">
+          <input type="range" id="closingSlider" min="0.2" max="1.5" step="0.05">
+          <div class="amount-box pct"><input type="text" id="closingInput" inputmode="decimal"><span>%</span></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="fname">Property tax proration</span></div>
+        <div class="field-inputs">
+          <input type="range" id="taxSlider" min="0" max="20000" step="100">
+          <div class="amount-box"><span>$</span><input type="text" id="taxInput" inputmode="numeric"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="fname">HOA / recording / misc</span></div>
+        <div class="field-inputs">
+          <input type="range" id="hoaSlider" min="0" max="5000" step="50">
+          <div class="amount-box"><span>$</span><input type="text" id="hoaInput" inputmode="numeric"></div>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <input type="checkbox" id="warrantyToggle" checked>
+        <label for="warrantyToggle">Home warranty</label>
+      </div>
+      <div class="field" id="warrantyField">
+        <div class="field-inputs">
+          <input type="range" id="warrantySlider" min="0" max="1500" step="25">
+          <div class="amount-box"><span>$</span><input type="text" id="warrantyInput" inputmode="numeric"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="fname">Repair credits / concessions</span></div>
+        <div class="field-inputs">
+          <input type="range" id="repairSlider" min="0" max="50000" step="500">
+          <div class="amount-box"><span>$</span><input type="text" id="repairInput" inputmode="numeric"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="resetBtn">Reset to example</button>
+        <button class="btn" id="clearBtn">Clear for new client</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: LEDGER -->
+    <div class="col">
+      <div class="ledger">
+        <p class="ledger-title">Net Sheet</p>
+        <p class="ledger-address" id="ledgerAddress">7412 E Camelback Rd, Scottsdale, AZ</p>
+
+        <div class="lline sale"><span class="lname">Sale price</span><span class="lval tab-nums" id="l_sale">$1,400,000</span></div>
+        <div class="lline deduct"><span class="lname">1st mortgage payoff</span><span class="lval tab-nums" id="l_payoff1">$620,000</span></div>
+        <div class="lline deduct hidden" id="l_payoff2_row"><span class="lname">2nd mortgage / HELOC</span><span class="lval tab-nums" id="l_payoff2">$0</span></div>
+        <div class="lline deduct"><span class="lname">Commission (<span id="l_commPct">5.5</span>%)</span><span class="lval tab-nums" id="l_comm">$77,000</span></div>
+        <div class="lline deduct"><span class="lname">Title &amp; escrow fees</span><span class="lval tab-nums" id="l_closing">$8,400</span></div>
+        <div class="lline deduct"><span class="lname">Property tax proration</span><span class="lval tab-nums" id="l_tax">$3,200</span></div>
+        <div class="lline deduct"><span class="lname">HOA / recording / misc</span><span class="lval tab-nums" id="l_hoa">$450</span></div>
+        <div class="lline deduct" id="l_warranty_row"><span class="lname">Home warranty</span><span class="lval tab-nums" id="l_warranty">$650</span></div>
+        <div class="lline deduct"><span class="lname">Repair credits / concessions</span><span class="lval tab-nums" id="l_repair">$5,000</span></div>
+
+        <div class="ledger-total">
+          <span class="tname">Estimated net proceeds</span>
+          <span class="tval tab-nums" id="l_net">$685,300</span>
+        </div>
+
+        <p class="az-note"><strong>Arizona note</strong> — there's no state documentary transfer tax on this sale, unlike many other states. That's already reflected above.</p>
+      </div>
+
+      <p class="disclaimer">This is a good-faith estimate for discussion purposes only, based on figures entered above. Actual proceeds are determined by the title company's final closing statement and may vary.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  const defaults = {
+    salePrice: 1400000, payoff1: 620000, payoff2: 0, payoff2On:false,
+    comm: 5.5, closing: 0.6, tax: 3200, hoa: 450,
+    warranty: 650, warrantyOn:true, repair: 5000,
+    sellerName:"The Whitfield Family", address:"7412 E Camelback Rd, Scottsdale, AZ"
+  };
+
+  const pairs = [
+    ['salePriceSlider','salePriceInput'],
+    ['payoff1Slider','payoff1Input'],
+    ['payoff2Slider','payoff2Input'],
+    ['commSlider','commInput'],
+    ['closingSlider','closingInput'],
+    ['taxSlider','taxInput'],
+    ['hoaSlider','hoaInput'],
+    ['warrantySlider','warrantyInput'],
+    ['repairSlider','repairInput'],
+  ];
+
+  function fmt(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+  function fmtNum(n){ return Math.round(n).toLocaleString('en-US'); }
+
+  function readNumber(str){
+    const n = parseFloat(String(str).replace(/[^0-9.]/g,''));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function syncFromSlider(sliderId, inputId, isMoney){
+    const s = $(sliderId), i = $(inputId);
+    i.value = isMoney ? fmtNum(s.value) : parseFloat(s.value).toFixed(1);
+  }
+  function syncFromInput(sliderId, inputId){
+    const s = $(sliderId), i = $(inputId);
+    let v = readNumber(i.value);
+    const min = parseFloat(s.min), max = parseFloat(s.max);
+    if(v < min) v = min; if(v > max) v = max;
+    s.value = v;
+  }
+
+  function recalc(){
+    const salePrice = readNumber($('salePriceInput').value);
+    const payoff1 = readNumber($('payoff1Input').value);
+    const payoff2 = $('payoff2Toggle').checked ? readNumber($('payoff2Input').value) : 0;
+    const commPct = readNumber($('commInput').value);
+    const closingPct = readNumber($('closingInput').value);
+    const tax = readNumber($('taxInput').value);
+    const hoa = readNumber($('hoaInput').value);
+    const warranty = $('warrantyToggle').checked ? readNumber($('warrantyInput').value) : 0;
+    const repair = readNumber($('repairInput').value);
+
+    const commAmt = salePrice * commPct/100;
+    const closingAmt = salePrice * closingPct/100;
+
+    const totalDeduct = payoff1 + payoff2 + commAmt + closingAmt + tax + hoa + warranty + repair;
+    const net = salePrice - totalDeduct;
+    const netPct = salePrice > 0 ? Math.round((net/salePrice)*100) : 0;
+
+    $('l_sale').textContent = fmt(salePrice);
+    $('l_payoff1').textContent = fmt(payoff1);
+    $('l_payoff2').textContent = fmt(payoff2);
+    $('l_comm').textContent = fmt(commAmt);
+    $('l_commPct').textContent = commPct.toFixed(1);
+    $('l_closing').textContent = fmt(closingAmt);
+    $('l_tax').textContent = fmt(tax);
+    $('l_hoa').textContent = fmt(hoa);
+    $('l_warranty').textContent = fmt(warranty);
+    $('l_repair').textContent = fmt(repair);
+    $('l_net').textContent = fmt(net);
+
+    $('netBig').textContent = fmtNum(net).replace('$','');
+    $('netSub').textContent = netPct + '% of sale price · figures update as you adjust the deal';
+
+    $('l_payoff2_row').classList.toggle('hidden', !$('payoff2Toggle').checked);
+    $('l_warranty_row').classList.toggle('hidden', !$('warrantyToggle').checked);
+  }
+
+  pairs.forEach(([sliderId, inputId])=>{
+    const isMoney = !sliderId.toLowerCase().includes('comm') && !sliderId.toLowerCase().includes('closing');
+    $(sliderId).addEventListener('input', ()=>{ syncFromSlider(sliderId, inputId, isMoney); recalc(); });
+    $(inputId).addEventListener('input', ()=>{ syncFromInput(sliderId, inputId); recalc(); });
+    $(inputId).addEventListener('blur', ()=>{ syncFromSlider(sliderId, inputId, isMoney); recalc(); });
+  });
+
+  $('payoff2Toggle').addEventListener('change', (e)=>{
+    $('payoff2Field').style.display = e.target.checked ? 'block' : 'none';
+    recalc();
+  });
+  $('warrantyToggle').addEventListener('change', (e)=>{
+    $('warrantyField').style.display = e.target.checked ? 'block' : 'none';
+    recalc();
+  });
+
+  $('sellerName').addEventListener('input', ()=>{});
+  $('address').addEventListener('input', (e)=>{ $('ledgerAddress').textContent = e.target.value; });
+
+  function applyDefaults(d){
+    $('salePriceSlider').value = d.salePrice; $('salePriceInput').value = fmtNum(d.salePrice);
+    $('payoff1Slider').value = d.payoff1; $('payoff1Input').value = fmtNum(d.payoff1);
+    $('payoff2Slider').value = d.payoff2; $('payoff2Input').value = fmtNum(d.payoff2);
+    $('payoff2Toggle').checked = d.payoff2On; $('payoff2Field').style.display = d.payoff2On ? 'block':'none';
+    $('commSlider').value = d.comm; $('commInput').value = d.comm.toFixed(1);
+    $('closingSlider').value = d.closing; $('closingInput').value = d.closing.toFixed(2);
+    $('taxSlider').value = d.tax; $('taxInput').value = fmtNum(d.tax);
+    $('hoaSlider').value = d.hoa; $('hoaInput').value = fmtNum(d.hoa);
+    $('warrantySlider').value = d.warranty; $('warrantyInput').value = fmtNum(d.warranty);
+    $('warrantyToggle').checked = d.warrantyOn; $('warrantyField').style.display = d.warrantyOn ? 'block':'none';
+    $('repairSlider').value = d.repair; $('repairInput').value = fmtNum(d.repair);
+    $('sellerName').value = d.sellerName;
+    $('address').value = d.address;
+    $('ledgerAddress').textContent = d.address;
+    recalc();
+  }
+
+  $('resetBtn').addEventListener('click', ()=> applyDefaults(defaults));
+  $('clearBtn').addEventListener('click', ()=> applyDefaults({
+    salePrice:0, payoff1:0, payoff2:0, payoff2On:false,
+    comm:5.5, closing:0.6, tax:0, hoa:0,
+    warranty:650, warrantyOn:true, repair:0,
+    sellerName:"", address:""
+  }));
+
+  applyDefaults(defaults);
+})();
+</script>
+
+</body>
+</html>
